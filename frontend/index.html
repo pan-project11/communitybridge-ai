@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CommunityBridge AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#2D7A4F;--green-l:#E8F5EE;--green-m:#90CCA8;--orange:#E8672A;--orange-l:#FEF0E8;--orange-m:#F5B08A;--amber:#F5A623;--cream:#FAFDF7;--text:#1A2E1F;--text-m:#3D5C47;--text-s:#7A9A82;--border:#C8E0D0;--white:#FFFFFF;--shadow:0 4px 24px rgba(45,122,79,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--green),var(--orange));border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.brand-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--text)}
+.brand-name span{color:var(--green)}
+.nav-sub{font-size:12px;color:var(--text-s);font-style:italic}
+.hero{text-align:center;padding:2.5rem 1rem 1.5rem}
+.hero-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:.8rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,48px);font-weight:800;line-height:1.15;margin-bottom:.7rem}
+.hero h1 em{font-style:italic;color:var(--orange)}
+.hero p{font-size:16px;color:var(--text-m);max-width:500px;margin:0 auto;line-height:1.65}
+.wrap{max-width:880px;margin:0 auto;padding:0 1rem}
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:24px;padding:2rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+.fl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-s);margin-bottom:7px;display:block}
+textarea{width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--green-l);resize:vertical;outline:none;transition:border .2s}
+textarea:focus{border-color:var(--green);background:var(--white)}
+textarea::placeholder{color:var(--text-s)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.opt{display:flex;flex-direction:column;gap:6px}
+select,input[type=text]{width:100%;height:44px;border:1.5px solid var(--border);border-radius:12px;padding:0 14px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--green-l);appearance:none;outline:none;transition:border .2s}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%237A9A82' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;cursor:pointer;background-color:var(--green-l)}
+select:focus,input[type=text]:focus{border-color:var(--green);background:var(--white)}
+input[type=text]::placeholder{color:var(--text-s)}
+.mode-pills{display:flex;gap:10px;margin-top:7px;flex-wrap:wrap}
+.mode-pill{padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;border:2px solid var(--border);background:var(--white);color:var(--text-m);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.mode-pill:hover{border-color:var(--green-m)}
+.mode-pill.on{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.mode-pill.on.orange{background:var(--orange-l);border-color:var(--orange);color:var(--orange)}
+.mode-pill.on.amber{background:#FFF8E0;border-color:var(--amber);color:#B07800}
+.gen-btn{width:100%;height:52px;background:linear-gradient(135deg,var(--green),var(--orange));color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:opacity .2s,transform .1s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+.gen-btn:hover{opacity:.91}
+.gen-btn:active{transform:scale(.98)}
+.gen-btn:disabled{opacity:.45;cursor:not-allowed}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.prog-wrap{max-width:880px;margin:0 auto 1.5rem;display:none}
+.prog-steps{display:flex;gap:8px;flex-wrap:wrap}
+.sp{display:flex;align-items:center;gap:6px;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;background:var(--white);border:1px solid var(--border);color:var(--text-s);transition:all .3s}
+.sp.active{background:var(--green-l);border-color:var(--green-m);color:var(--green)}
+.sp.done{background:#EAF7F0;border-color:#90D4B0;color:#2D7A4F}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.blink{animation:blink 1s infinite}
+.results{max-width:880px;margin:0 auto;display:none}
+.sec-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-s);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:up .4s ease}
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-bottom:.8rem;box-shadow:var(--shadow)}
+.hero-card{background:linear-gradient(135deg,var(--green-l),var(--orange-l));border:1px solid var(--green-m);border-radius:18px;padding:1.5rem 2rem;margin-bottom:.8rem;text-align:center}
+.hero-card h2{font-family:'Playfair Display',serif;font-size:clamp(18px,2.5vw,26px);font-weight:800;color:var(--green);margin-bottom:.5rem}
+.hero-card p{font-size:15px;color:var(--text-m);line-height:1.7}
+.urgency-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:10px}
+.urgency-urgent{background:#FEE;color:#C0392B}
+.urgency-normal{background:var(--green-l);color:var(--green)}
+.urgency-low{background:#F0F8FF;color:#2980B9}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.8rem}
+.info-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1rem;box-shadow:var(--shadow)}
+.info-card h4{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-s);margin-bottom:8px}
+.info-card p,.info-card li{font-size:13px;color:var(--text-m);line-height:1.6}
+.info-card ul{padding-left:1rem}
+.info-card li{margin-bottom:3px}
+.full-width{grid-column:1/-1}
+.role-card{background:var(--green-l);border:1px solid var(--green-m);border-radius:12px;padding:1rem;margin-bottom:8px}
+.role-title{font-size:14px;font-weight:700;color:var(--green);margin-bottom:4px}
+.role-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.role-tag{font-size:11px;background:var(--white);border:1px solid var(--green-m);border-radius:10px;padding:2px 8px;color:var(--text-m)}
+.step-list{display:flex;flex-direction:column;gap:8px}
+.step-item{display:flex;gap:10px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--orange-l);color:var(--orange);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-text{font-size:13px;color:var(--text-m);padding-top:3px;line-height:1.5}
+.schedule-list{display:flex;flex-direction:column;gap:8px}
+.schedule-item{display:flex;gap:12px;align-items:flex-start}
+.sch-time{min-width:70px;font-size:12px;font-weight:700;color:var(--orange);padding-top:1px}
+.sch-activity{font-size:13px;color:var(--text-m);line-height:1.5}
+.img-card{border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--green-l);aspect-ratio:1;margin-bottom:8px}
+.img-card img{width:100%;height:100%;object-fit:cover;display:block}
+.img-ph{width:100%;height:100%;min-height:200px;display:flex;align-items:center;justify-content:center;color:var(--text-s);font-size:32px}
+.img-footer{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.dl-btn{font-size:11px;font-weight:700;color:var(--green);background:var(--green-l);border:1px solid var(--green-m);border-radius:8px;padding:4px 11px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;transition:background .2s}
+.dl-btn:hover{background:var(--green-m);color:#fff}
+.audio-card{background:linear-gradient(135deg,var(--green-l),var(--orange-l));border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.4rem;margin-bottom:.8rem;display:flex;align-items:center;gap:14px}
+.audio-icon{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--orange));display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;color:#fff}
+audio{flex:1;height:36px}
+.soc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:.8rem}
+.soc-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1rem;box-shadow:var(--shadow)}
+.soc-card.wide{grid-column:1/-1}
+.plat-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:8px}
+.wa{background:#E8F5E9;color:#1B5E20}
+.fb{background:#E3F2FD;color:#0D47A1}
+.nd{background:#FFF3E0;color:#E65100}
+.ig{background:#FCE4EC;color:#880E4F}
+.sms-badge{background:#F3E5F5;color:#4A148C}
+.soc-text{font-size:13px;line-height:1.65;color:var(--text-m);margin-bottom:10px;white-space:pre-line}
+.cp-btn{font-size:11px;font-weight:700;color:var(--green);background:var(--green-l);border:1px solid var(--green-m);border-radius:7px;padding:4px 11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.cp-btn:hover{background:var(--green-m);color:#fff}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:7px;padding:1rem;background:var(--white);border:1px solid var(--border);border-radius:14px;margin-bottom:2rem;box-shadow:var(--shadow)}
+.tag{background:var(--green-l);color:var(--green);border-radius:20px;padding:4px 13px;font-size:13px;font-weight:700}
+footer{text-align:center;padding:2rem;font-size:13px;color:var(--text-s);border-top:1px solid var(--border);margin-top:1rem}
+@media(max-width:620px){.g2,.g3,.info-grid,.soc-grid{grid-template-columns:1fr}.full-width{grid-column:1}.soc-card.wide{grid-column:1}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <div class="brand-mark">🏘</div>
+    <div class="brand-name">Community<span>Bridge</span> AI</div>
+  </div>
+  <span class="nav-sub">AI-Powered Community Support</span>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-eyebrow">🤝 Stronger Together</div>
+    <h1>Connecting neighbors,<br><em>building community</em></h1>
+    <p>AI helps coordinate help requests, events and volunteers — bringing your community closer together.</p>
+  </div>
+
+  <div class="form-card">
+    <label class="fl">What does your community need?</label>
+    <div class="mode-pills">
+      <div class="mode-pill on" data-mode="help" onclick="pickMode(this)">🆘 Help Request</div>
+      <div class="mode-pill" data-mode="event" onclick="pickMode(this)">📅 Community Event</div>
+      <div class="mode-pill" data-mode="volunteer" onclick="pickMode(this)">🤝 Volunteer Coordination</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label class="fl" for="req">Describe the situation</label>
+      <textarea id="req" placeholder="e.g. Elderly neighbor Mrs. Sarah on Maple Street needs help with grocery shopping every Tuesday morning..."></textarea>
+    </div>
+
+    <div class="g3">
+      <div class="opt">
+        <label class="fl">Language</label>
+        <select id="lang">
+          <option value="English">🌐 English</option>
+          <option value="Bahasa Melayu">🇲🇾 Bahasa Melayu</option>
+          <option value="Mandarin Chinese">🇨🇳 中文</option>
+          <option value="Hindi">🇮🇳 हिन्दी</option>
+          <option value="French">🇫🇷 Français</option>
+          <option value="Spanish">🇪🇸 Español</option>
+          <option value="Arabic">🇸🇦 العربية</option>
+          <option value="Russian">🇷🇺 Русский</option>
+          <option value="Japanese">🇯🇵 日本語</option>
+          <option value="Korean">🇰🇷 한국어</option>
+          <option value="Tamil">🇮🇳 தமிழ்</option>
+          <option value="Indonesian">🇮🇩 Bahasa Indonesia</option>
+        </select>
+      </div>
+      <div class="opt">
+        <label class="fl">Community / Location</label>
+        <input type="text" id="location" placeholder="e.g. Maple Street, Petaling Jaya">
+      </div>
+      <div class="opt">
+        <label class="fl">Generate Flyer Image</label>
+        <select id="imgNeeded">
+          <option value="true">Yes — Generate flyer</option>
+          <option value="false">No — Skip image</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generate()">
+      <div class="spin" id="spin"></div>
+      <span id="btnLbl">🤝 Generate Community Support</span>
+    </button>
+  </div>
+
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-steps">
+      <div class="sp" id="sp-thinking"><div class="dot"></div>Analyzing</div>
+      <div class="sp" id="sp-analysis_done"><div class="dot"></div>Need identified</div>
+      <div class="sp" id="sp-content_done"><div class="dot"></div>Content ready</div>
+      <div class="sp" id="sp-matching_done"><div class="dot"></div>Volunteers matched</div>
+      <div class="sp" id="sp-event_done"><div class="dot"></div>Event planned</div>
+      <div class="sp" id="sp-outreach_done"><div class="dot"></div>Posts ready</div>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div id="secAlert" style="display:none" class="fi">
+      <p class="sec-title">Community Alert</p>
+      <div class="hero-card">
+        <div id="urgencyBadge"></div>
+        <h2 id="alertTitle"></h2>
+        <p id="alertAppeal"></p>
+      </div>
+      <div class="card"><p id="alertDetails" style="font-size:14px;line-height:1.75;color:var(--text-m)"></p></div>
+      <div class="card" style="background:var(--orange-l);border-color:var(--orange-m)">
+        <p style="font-size:14px;font-weight:700;color:var(--orange)">📣 Call to Action</p>
+        <p style="font-size:14px;color:var(--text-m);margin-top:6px" id="alertCTA"></p>
+      </div>
+    </div>
+
+    <div id="secAnalysis" style="display:none" class="fi">
+      <p class="sec-title">Needs Analysis</p>
+      <div class="info-grid">
+        <div class="info-card"><h4>Category</h4><p id="anaCategory"></p></div>
+        <div class="info-card"><h4>Helpers Needed</h4><p id="anaHelpers"></p></div>
+        <div class="info-card"><h4>Suggested Helpers</h4><p id="anaSuggested"></p></div>
+        <div class="info-card"><h4>Community Impact</h4><p id="anaImpact"></p></div>
+        <div class="info-card full-width"><h4>Key Needs</h4><ul id="anaNeeds"></ul></div>
+      </div>
+    </div>
+
+    <div id="secVolunteer" style="display:none" class="fi">
+      <p class="sec-title">Volunteer Coordination</p>
+      <div id="rolesList"></div>
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>How to Help</h4>
+          <div class="step-list" id="howToHelp"></div>
+        </div>
+        <div class="info-card">
+          <h4>Skills Needed</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:6px" id="skillsList"></div>
+        </div>
+        <div class="info-card full-width">
+          <h4>Recognition</h4>
+          <p id="recognition"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="secEvent" style="display:none" class="fi">
+      <p class="sec-title">Event & Schedule</p>
+      <div class="card">
+        <p style="font-family:'Playfair Display',serif;font-size:18px;font-weight:800;color:var(--green);margin-bottom:4px" id="eventName"></p>
+        <p style="font-size:13px;color:var(--orange);font-weight:600;margin-bottom:12px" id="eventTagline"></p>
+        <div class="schedule-list" id="scheduleList"></div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><h4>What to Bring</h4><ul id="whatToBring"></ul></div>
+        <div class="info-card"><h4>Organizer Tips</h4><ul id="orgTips"></ul></div>
+        <div class="info-card full-width"><h4>What to Expect</h4><p id="whatExpect"></p></div>
+      </div>
+    </div>
+
+    <div id="secFlyer" style="display:none" class="fi">
+      <p class="sec-title">Community Flyer</p>
+      <div class="img-card" id="flyerImg"><div class="img-ph">🏘</div></div>
+      <div class="img-footer">
+        <span style="font-size:12px;color:var(--text-s);font-weight:500" id="flyerHeadline"></span>
+        <a class="dl-btn" id="flyerDl" style="display:none" download="community-flyer.png">⬇ Download</a>
+      </div>
+    </div>
+
+    <div id="secAudio" style="display:none" class="fi">
+      <p class="sec-title">Community Announcement</p>
+      <div class="audio-card">
+        <div class="audio-icon">📢</div>
+        <audio id="player" controls></audio>
+      </div>
+    </div>
+
+    <div id="secOutreach" style="display:none" class="fi">
+      <p class="sec-title">Share With Your Community</p>
+      <div class="soc-grid" id="socGrid"></div>
+      <div class="tags-wrap" id="tagsWrap"></div>
+    </div>
+  </div>
+</div>
+
+<footer>CommunityBridge AI &mdash; Stronger Together &copy; 2025</footer>
+
+<script>
+const API = 'https://communitybridge-backend-632605595642.us-central1.run.app';
+let selectedMode = 'help';
+
+function pickMode(el) {
+  document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('on','orange','amber'));
+  el.classList.add('on');
+  selectedMode = el.dataset.mode;
+  if (selectedMode === 'event') el.classList.add('orange');
+  if (selectedMode === 'volunteer') el.classList.add('amber');
+  const placeholders = {
+    help: 'e.g. Elderly neighbor Mrs. Sarah needs help with grocery shopping every Tuesday morning...',
+    event: 'e.g. Community clean-up day this Saturday at 9am at the park, need 20 volunteers...',
+    volunteer: 'e.g. I want to help in my community, I have weekends free and can drive...'
+  };
+  document.getElementById('req').placeholder = placeholders[selectedMode];
+}
+
+function setStep(id, state) {
+  const el = document.getElementById('sp-' + id);
+  if (!el) return;
+  el.className = 'sp ' + state;
+  const d = el.querySelector('.dot');
+  state === 'active' ? d.classList.add('blink') : d.classList.remove('blink');
+}
+
+function show(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.display = 'block'; el.classList.add('fi'); }
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const o = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = o, 2000);
+  });
+}
+
+async function downloadImage(url, filename) {
+  try {
+    const resp = await fetch(url);
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  } catch(e) { window.open(url, '_blank'); }
+}
+
+async function generate() {
+  const req = document.getElementById('req').value.trim();
+  if (req.length < 10) {
+    document.getElementById('req').style.borderColor = 'var(--orange)';
+    document.getElementById('req').focus();
+    return;
+  }
+  document.getElementById('req').style.borderColor = '';
+  const btn = document.getElementById('genBtn');
+  const spin = document.getElementById('spin');
+  const lbl = document.getElementById('btnLbl');
+  btn.disabled = true;
+  spin.style.display = 'block';
+  lbl.textContent = 'Coordinating support...';
+  document.getElementById('progWrap').style.display = 'block';
+  document.getElementById('results').style.display = 'block';
+  ['secAlert','secAnalysis','secVolunteer','secEvent','secFlyer','secAudio','secOutreach'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  ['thinking','analysis_done','content_done','matching_done','event_done','outreach_done'].forEach(s => setStep(s,''));
+  setStep('thinking','active');
+
+  try {
+    const resp = await fetch(`${API}/generate`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        user_request: req,
+        mode: selectedMode,
+        language: document.getElementById('lang').value,
+        location: document.getElementById('location').value || 'our community',
+        image_needed: document.getElementById('imgNeeded').value === 'true'
+      })
+    });
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, {stream: true});
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try { handleEvent(JSON.parse(line.slice(6))); } catch(e) {}
+      }
+    }
+  } catch(err) { console.error(err); }
+  btn.disabled = false;
+  spin.style.display = 'none';
+  lbl.textContent = '🤝 Generate Community Support';
+}
+
+function handleEvent(e) {
+  const {type, key, content} = e;
+  if (type === 'status') {
+    const stepMap = {
+      'thinking': [['thinking','active']],
+      'analysis_done': [['thinking','done'],['analysis_done','done'],['content_done','active']],
+      'content_done': [['content_done','done'],['matching_done','active']],
+      'matching_done': [['matching_done','done'],['event_done','active']],
+      'event_done': [['event_done','done'],['outreach_done','active']],
+      'outreach_done': [['outreach_done','done']]
+    };
+    (stepMap[key]||[]).forEach(([id,state]) => setStep(id,state));
+    return;
+  }
+
+  if (type === 'json' && key === 'analysis' && content) {
+    document.getElementById('anaCategory').textContent = content.category || '';
+    document.getElementById('anaHelpers').textContent = `${content.estimated_helpers_needed || 1} volunteer(s) needed`;
+    document.getElementById('anaSuggested').textContent = content.suggested_helpers || '';
+    document.getElementById('anaImpact').textContent = content.community_impact || '';
+    const ul = document.getElementById('anaNeeds');
+    ul.innerHTML = (content.key_needs||[]).map(n => `<li>${n}</li>`).join('');
+    show('secAnalysis');
+  }
+
+  if (type === 'json' && key === 'content' && content) {
+    document.getElementById('alertTitle').textContent = content.title || '';
+    document.getElementById('alertAppeal').textContent = content.appeal || '';
+    document.getElementById('alertDetails').textContent = content.details || '';
+    document.getElementById('alertCTA').textContent = content.call_to_action || '';
+    const urgency = content.urgency || 'normal';
+    const badge = document.getElementById('urgencyBadge');
+    const icons = {urgent:'🚨 Urgent', normal:'📋 Support Needed', low:'💚 Community Care'};
+    badge.innerHTML = `<span class="urgency-badge urgency-${urgency}">${icons[urgency]||'📋 Support Needed'}</span>`;
+    show('secAlert');
+  }
+
+  if (type === 'json' && key === 'matching' && content) {
+    const rolesList = document.getElementById('rolesList');
+    rolesList.innerHTML = (content.volunteer_roles||[]).map(r => `
+      <div class="role-card">
+        <div class="role-title">🙋 ${r.role}</div>
+        <p style="font-size:13px;color:var(--text-m)">${r.skills}</p>
+        <div class="role-meta">
+          <span class="role-tag">⏱ ${r.time_commitment}</span>
+          <span class="role-tag">👥 ${r.count_needed} needed</span>
+        </div>
+      </div>`).join('');
+    const howTo = document.getElementById('howToHelp');
+    howTo.innerHTML = (content.how_to_help||[]).map((s,i) => `
+      <div class="step-item">
+        <div class="step-num">${i+1}</div>
+        <div class="step-text">${s}</div>
+      </div>`).join('');
+    const skills = document.getElementById('skillsList');
+    skills.innerHTML = (content.skills_needed||[]).map(s => `<span class="tag">${s}</span>`).join('');
+    document.getElementById('recognition').textContent = content.recognition || '';
+    show('secVolunteer');
+  }
+
+  if (type === 'json' && key === 'event' && content) {
+    document.getElementById('eventName').textContent = content.event_name || '';
+    document.getElementById('eventTagline').textContent = content.tagline || '';
+    const sch = document.getElementById('scheduleList');
+    sch.innerHTML = (content.schedule||[]).map(s => `
+      <div class="schedule-item">
+        <span class="sch-time">${s.time}</span>
+        <span class="sch-activity">${s.activity}</span>
+      </div>`).join('');
+    document.getElementById('whatToBring').innerHTML = (content.what_to_bring||[]).map(i => `<li>${i}</li>`).join('');
+    document.getElementById('orgTips').innerHTML = (content.organizer_tips||[]).map(t => `<li>${t}</li>`).join('');
+    document.getElementById('whatExpect').textContent = content.what_to_expect || '';
+    document.getElementById('flyerHeadline').textContent = content.flyer_headline || '';
+    show('secEvent');
+    show('secFlyer');
+  }
+
+  if (type === 'image' && key === 'flyer' && content) {
+    document.getElementById('flyerImg').innerHTML = `<img src="${content}" alt="Community flyer">`;
+    const dl = document.getElementById('flyerDl');
+    dl.href = content;
+    dl.onclick = ev => { ev.preventDefault(); downloadImage(content, 'community-flyer.png'); };
+    dl.style.display = 'inline-flex';
+  }
+
+  if (type === 'audio' && key === 'announcement' && content) {
+    document.getElementById('player').src = content;
+    show('secAudio');
+  }
+
+  if (type === 'json' && key === 'outreach' && content) {
+    const g = document.getElementById('socGrid');
+    g.innerHTML = '';
+    [
+      {id:'whatsapp', label:'WhatsApp', cls:'wa', icon:'💬'},
+      {id:'facebook', label:'Facebook', cls:'fb', icon:'👥'},
+      {id:'nextdoor', label:'Nextdoor', cls:'nd', icon:'🏘'},
+      {id:'instagram', label:'Instagram', cls:'ig', icon:'📸'},
+      {id:'sms', label:'SMS', cls:'sms-badge', icon:'📱', wide:false},
+    ].forEach(p => {
+      const txt = content[p.id];
+      if (!txt) return;
+      const d = document.createElement('div');
+      d.className = 'soc-card' + (p.wide ? ' wide' : '');
+      d.innerHTML = `<span class="plat-badge ${p.cls}">${p.icon} ${p.label}</span><p class="soc-text">${txt}</p><button class="cp-btn" onclick="copyText(this.previousElementSibling.textContent,this)">Copy</button>`;
+      g.appendChild(d);
+    });
+    show('secOutreach');
+    if (content.hashtags?.length) {
+      document.getElementById('tagsWrap').innerHTML = content.hashtags.map(h => `<span class="tag">#${h}</span>`).join('');
+    }
+  }
+  if (type === 'error') console.error('Error:', content);
+}
+</script>
+</body>
+</html>
